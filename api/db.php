@@ -34,6 +34,12 @@ function respond($status, $body) {
     exit;
 }
 
+// Stops with a readable error when a query fails (wrong table or column name, etc.).
+// $where says which part of the code failed, so you know what to fix.
+function queryFailed($conn, $where) {
+    respond(500, ['success' => false, 'message' => "Query failed in $where: " . $conn->error]);
+}
+
 // Gets the token from the "Authorization: Bearer <token>" header.
 function bearerToken() {
     $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
@@ -72,6 +78,7 @@ function getStudentProfile($conn, $userId) {
          FROM students s JOIN users u ON u.id = s.user_id
          WHERE s.user_id = ?'
     );
+    if (!$stmt) queryFailed($conn, 'getStudentProfile() in db.php');
     $stmt->bind_param('i', $userId);
     $stmt->execute();
     $profile = $stmt->get_result()->fetch_assoc();

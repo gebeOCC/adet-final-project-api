@@ -15,6 +15,7 @@ if ($username === '' || $password === '') {
 
 // Accept username or email
 $stmt = $conn->prepare('SELECT id, password FROM users WHERE username = ? OR email = ?');
+if (!$stmt) queryFailed($conn, 'mobile_login.php (finding the user)');
 $stmt->bind_param('ss', $username, $username);
 $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();
@@ -33,7 +34,7 @@ if (!$stmt) {
     respond(500, ['success' => false, 'message' => 'The user_tokens table is missing. Create it in your database (see README).']);
 }
 $stmt->bind_param('is', $user['id'], $hash);
-$stmt->execute();
+if (!$stmt->execute()) queryFailed($conn, 'mobile_login.php (saving the token)');
 
 // Give the token to the app. The app gets the profile later from me.php.
 respond(200, ['success' => true, 'token' => $token]);
