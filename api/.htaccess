@@ -1,0 +1,2 @@
+# Make sure Apache passes the Authorization header to PHP
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
